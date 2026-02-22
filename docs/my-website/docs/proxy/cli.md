@@ -406,7 +406,151 @@ This page documents all command-line interface (CLI) arguments available for the
    - **Default:** `False`
    - **Type:** `bool` (Flag)
    - To use celery workers for async endpoints.
-   - **Usage:** 
+   - **Usage:**
      ```shell
      litellm --use_queue
      ```
+
+## Management CLI Commands
+
+The `litellm-proxy` command provides management utilities for authentication, key management, and more.
+
+### Authentication Commands
+
+#### login
+Authenticate with LiteLLM proxy using SSO.
+
+```bash
+litellm-proxy login
+```
+
+#### logout
+Clear stored authentication credentials.
+
+```bash
+litellm-proxy logout
+```
+
+#### whoami
+Display current authentication status and user information.
+
+```bash
+litellm-proxy whoami
+```
+
+### Anthropic OAuth Commands
+
+Manage Anthropic OAuth authentication for Claude Max and Claude Pro subscriptions.
+
+:::tip
+For detailed OAuth documentation, see the [Anthropic OAuth Tutorial](../tutorials/anthropic_oauth.md).
+:::
+
+#### anthropic-oauth login
+Start the OAuth login flow for Anthropic Claude Max/Pro.
+
+```bash
+# Default: Opens browser automatically
+litellm-proxy anthropic-oauth login
+
+# Skip automatic browser opening
+litellm-proxy anthropic-oauth login --no-open-browser
+```
+
+**Options:**
+- `--open-browser` / `--no-open-browser` — Control automatic browser opening (default: open)
+
+**What it does:**
+1. Opens your browser to authenticate with claude.ai
+2. Guides you through authorization
+3. Exchanges authorization code for access tokens
+4. Saves tokens securely to `~/.litellm/anthropic_oauth_token.json`
+
+#### anthropic-oauth status
+Check current OAuth token status.
+
+```bash
+litellm-proxy anthropic-oauth status
+```
+
+**Output includes:**
+- Whether tokens exist
+- Token expiration status
+- Time until expiration
+- Token validity
+
+#### anthropic-oauth refresh
+Manually refresh OAuth access tokens.
+
+```bash
+litellm-proxy anthropic-oauth refresh
+```
+
+**When to use:**
+- Access token has expired
+- Want to ensure token is fresh
+- Troubleshooting authentication issues
+
+#### anthropic-oauth token
+Display the current access token.
+
+```bash
+litellm-proxy anthropic-oauth token
+```
+
+**Use case:**
+- Get token for manual API requests
+- Debug authentication issues
+- Export token for use in other tools
+
+#### anthropic-oauth logout
+Clear all stored OAuth tokens.
+
+```bash
+litellm-proxy anthropic-oauth logout
+```
+
+**What it does:**
+- Removes all OAuth tokens from local storage
+- Requires re-authentication to use OAuth again
+
+### Other Management Commands
+
+#### models
+Manage and view available models.
+
+```bash
+litellm-proxy models list
+```
+
+#### keys
+Manage virtual API keys.
+
+```bash
+litellm-proxy keys list
+litellm-proxy keys create
+litellm-proxy keys delete <key_id>
+```
+
+#### teams
+Manage teams and team-based access control.
+
+```bash
+litellm-proxy teams list
+litellm-proxy teams create
+```
+
+#### users
+Manage users and user permissions.
+
+```bash
+litellm-proxy users list
+litellm-proxy users create
+```
+
+---
+
+For more detailed information on specific features:
+- [Anthropic OAuth Authentication](../tutorials/anthropic_oauth.md)
+- [Virtual Keys Management](../proxy/virtual_keys.md)
+- [Team Management](../proxy/team_management.md)

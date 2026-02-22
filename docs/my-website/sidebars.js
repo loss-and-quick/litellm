@@ -149,6 +149,7 @@ const sidebars = {
           type: "category",
           label: "Claude Code",
           items: [
+            "tutorials/anthropic_oauth",
             "tutorials/claude_responses_api",
             "tutorials/claude_code_max_subscription",
             "tutorials/claude_code_customer_tracking",

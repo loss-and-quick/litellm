@@ -26,6 +26,19 @@ Watch the end-to-end walkthrough of setting up Claude Code with LiteLLM Gateway:
 
 <iframe width="840" height="500" src="https://www.loom.com/embed/2d069b9e3bcc4cecaa5eb27a72ba7b3c" frameborder="0" webkitallowfullscreen mozallowfullscreen allowfullscreen></iframe>
 
+:::tip Alternative: OAuth Authentication
+
+For a simpler authentication method, you can use Anthropic OAuth instead of manual token management. This provides automatic token refresh and management through the LiteLLM CLI.
+
+**Quick OAuth Setup:**
+```bash
+litellm-proxy anthropic-oauth login
+```
+
+[Learn more about OAuth authentication →](./anthropic_oauth.md)
+
+:::
+
 ## Prerequisites
 
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) installed

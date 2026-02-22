@@ -181,6 +181,27 @@ response = completion(
 
 :::
 
+### OAuth Authentication
+
+For Claude Max and Claude Pro subscribers, you can use OAuth authentication instead of API keys. This allows you to leverage your subscription through LiteLLM while maintaining cost tracking and access controls.
+
+**Quick Start:**
+```bash
+# Authenticate via CLI
+litellm-proxy anthropic-oauth login
+
+# OAuth tokens are automatically used for Anthropic requests
+```
+
+**Benefits:**
+- Use your Claude Max/Pro subscription instead of pay-per-token API billing
+- Automatic token management (refresh, expiration handling)
+- Works seamlessly with LiteLLM's virtual keys and budgets
+
+**Learn More:**
+- [Complete OAuth Tutorial](../tutorials/anthropic_oauth.md)
+- [Using Claude Code Max Subscription](../tutorials/claude_code_max_subscription.md)
+
 ### Custom API Base
 
 When using a custom API base for Anthropic (e.g., a proxy or custom endpoint), LiteLLM automatically appends the appropriate suffix (`/v1/messages` or `/v1/complete`) to your base URL.
