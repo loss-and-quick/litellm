@@ -7,6 +7,7 @@ import click
 from litellm._version import version as litellm_version
 from litellm.proxy.client.health import HealthManagementClient
 
+from .commands.anthropic_oauth import anthropic_oauth
 from .commands.auth import get_stored_api_key, login, logout, whoami
 from .commands.chat import chat
 from .commands.credentials import credentials
@@ -89,6 +90,8 @@ def version(ctx: click.Context):
 cli.add_command(login)
 cli.add_command(logout)
 cli.add_command(whoami)
+# Add the Anthropic OAuth command group
+cli.add_command(anthropic_oauth)
 # Add the models command group
 cli.add_command(models)
 # Add the credentials command group
