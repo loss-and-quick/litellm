@@ -1861,3 +1861,61 @@ def _add_otel_traceparent_to_data(data: dict, request: Request):
                 _exra_headers = data["extra_headers"]
                 if "traceparent" not in _exra_headers:
                     _exra_headers["traceparent"] = request.headers["traceparent"]
+
+
+async def inject_anthropic_oauth_if_available(data: dict) -> dict:
+    """
+    Auto-inject OAuth token for Anthropic requests if no api_key is provided.
+
+    This function checks if the request is for an Anthropic model and if no
+    explicit API key is provided. If both conditions are met, it attempts to
+    load a valid OAuth token from storage and inject it into the request.
+
+    Priority for Anthropic authentication:
+    1. Explicit api_key in request data
+    2. ANTHROPIC_API_KEY environment variable
+    3. OAuth token from storage (this function)
+    4. litellm.anthropic_key global variable
+
+    Args:
+        data (dict): The request data dictionary
+
+    Returns:
+        dict: The modified data dictionary with OAuth token injected if available
+    """
+    model = data.get("model", "")
+
+    # Check if this is an Anthropic model request
+    # Anthropic models typically start with "anthropic/" or contain "claude"
+    is_anthropic_request = (
+        model.startswith("anthropic/")
+        or model.startswith("claude")
+        or "anthropic" in model.lower()
+    )
+
+    # Only proceed if this is an Anthropic request and no api_key is provided
+    if is_anthropic_request and not data.get("api_key"):
+        try:
+            from litellm.proxy.auth.anthropic_oauth import get_oauth_manager
+
+            oauth_manager = get_oauth_manager()
+
+            # Try to get a valid token (will auto-refresh if needed)
+            token = await oauth_manager.get_valid_token_async()
+
+            if token:
+                verbose_proxy_logger.debug(
+                    "Injecting Anthropic OAuth token for request to model: %s", model
+                )
+                data["api_key"] = token
+            else:
+                verbose_proxy_logger.debug(
+                    "No valid Anthropic OAuth token available for model: %s", model
+                )
+        except Exception as e:
+            # OAuth not available or failed - this is fine, will use other auth methods
+            verbose_proxy_logger.debug(
+                "Failed to load Anthropic OAuth token: %s", str(e)
+            )
+
+    return data

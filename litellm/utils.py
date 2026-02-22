@@ -4984,6 +4984,17 @@ def get_api_key(llm_provider: str, dynamic_api_key: Optional[str]):
         api_key = api_key or litellm.openai_key or get_secret("OPENAI_API_KEY")
     # anthropic
     elif llm_provider == "anthropic" or llm_provider == "anthropic_text":
+        # Try OAuth token first if no explicit API key provided
+        if api_key is None:
+            try:
+                from litellm.proxy.auth.anthropic_oauth import get_oauth_manager
+                oauth_manager = get_oauth_manager()
+                if not oauth_manager.storage.is_token_expired():
+                    api_key = oauth_manager.storage.get_access_token()
+            except Exception:
+                # OAuth not available or failed - continue with standard methods
+                pass
+        # Fallback to standard API key sources
         api_key = api_key or litellm.anthropic_key or get_secret("ANTHROPIC_API_KEY")
     # ai21
     elif llm_provider == "ai21":
